@@ -24,7 +24,7 @@ export async function POST(request: Request) {
     if (recent >= 3) return Response.json({ success: false, error: { code: "RATE_LIMITED", message: "Please wait before sending another message." } }, { status: 429 });
 
     const message = await prisma.contactMessage.create({ data: parsed.data });
-    const ownerEmail = process.env.CONTACT_EMAIL || "rafayhameed42@gmail.com";
+    const ownerEmail = process.env.CONTACT_EMAIL || "abdullahhameed3255@gmail.com";
     const from = process.env.RESEND_FROM_EMAIL || "Portfolio <onboarding@resend.dev>";
     const subject = `Portfolio enquiry: ${parsed.data.subject}`;
     const details = `Name: ${parsed.data.name}\nEmail: ${parsed.data.email}\nSubject: ${parsed.data.subject}\n\n${parsed.data.message}`;
