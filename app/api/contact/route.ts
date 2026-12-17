@@ -15,6 +15,13 @@ async function sendResendEmail(payload: Record<string, unknown>) {
 }
 
 export async function POST(request: Request) {
+  if (!process.env.DATABASE_URL) {
+    return Response.json(
+      { success: false, error: { code: "CONFIGURATION_ERROR", message: "The contact form is temporarily unavailable. Please email me directly." } },
+      { status: 503 },
+    );
+  }
+
   try {
     const body = await request.json();
     const parsed = contactSchema.safeParse(body);
@@ -37,7 +44,12 @@ export async function POST(request: Request) {
     }
 
     return Response.json({ success: true, data: { id: message.id } }, { status: 201 });
-  } catch {
-    return Response.json({ success: false, error: { code: "SERVER_ERROR", message: "Unable to send your message right now." } }, { status: 500 });
+  } catch (error) {
+    const errorType = error instanceof Error ? error.name : "UnknownError";
+    console.error(`[api/contact] Submission failed (${errorType}).`);
+    return Response.json(
+      { success: false, error: { code: "SERVER_ERROR", message: "The contact form is temporarily unavailable. Please email me directly." } },
+      { status: 503 },
+    );
   }
 }

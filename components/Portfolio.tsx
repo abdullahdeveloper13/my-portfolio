@@ -84,7 +84,17 @@ export default function Portfolio() {
     if (message.length < 10) nextErrors.message = "Please add at least 10 characters so I have some context.";
     setFieldErrors(nextErrors); if (Object.keys(nextErrors).length) return;
     setSending(true);
-    try { const response = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, email, subject, message }) }); if (!response.ok) throw new Error(); setSent(true); form.reset(); } catch { setError("Your message could not be sent right now. Please try again or email me directly."); } finally { setSending(false); }
+    try {
+      const response = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, email, subject, message }) });
+      const result: unknown = await response.json().catch(() => null);
+      if (!response.ok) {
+        const apiError = result && typeof result === "object" && "error" in result ? result.error : null;
+        const message = apiError && typeof apiError === "object" && "message" in apiError && typeof apiError.message === "string" ? apiError.message : "Your message could not be sent right now. Please try again or email me directly.";
+        setError(message);
+        return;
+      }
+      setSent(true); form.reset();
+    } catch { setError("Your message could not be sent right now. Please check your connection or email me directly."); } finally { setSending(false); }
   };
   return <>
     <nav className={`nav ${scrolled ? "scrolled" : ""}`} aria-label="Primary navigation"><a className="brand" href="#top">abdullah<span>.</span></a><div className="navlinks">{[["About", "about"], ["Work", "projects"], ["Capabilities", "capabilities"], ["Experience", "experience"], ["Contact", "contact"]].map(([label, id]) => <a href={`#${id}`} key={id}>{label}</a>)}</div><a className="button blue nav-cta" href="#contact">Let&apos;s talk <span>↗</span></a><button className="menu-button" aria-label={menu ? "Close menu" : "Open menu"} aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? "×" : "☰"}</button></nav>
